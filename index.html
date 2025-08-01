@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Regalo de Cumpleaños para Aliksia</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(ellipse at center, #0b0c29, #1f1c5a, #93278f);
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: white;
+  }
+
+  .container {
+    text-align: center;
+    position: relative;
+  }
+
+  /* Sobre */
+  .envelope {
+    width: 220px;
+    height: 150px;
+    background: linear-gradient(135deg, #f05f57, #360940);
+    border-radius: 10px;
+    box-shadow: 0 0 25px #f05f57;
+    cursor: pointer;
+    position: relative;
+    overflow: visible;
+  }
+
+  /* Triángulo para la solapa */
+  .envelope::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-style: solid;
+    border-width: 75px 110px 0 110px;
+    border-color: #a81d33 transparent transparent transparent;
+    border-radius: 10px 10px 0 0;
+    transition: border-width 0.3s ease;
+  }
+
+  /* Cuando se "abra" el sobre */
+  .envelope.open::before {
+    border-width: 20px 110px 0 110px;
+    border-color: #8f0007 transparent transparent transparent;
+  }
+
+  /* Estrellas normales */
+  .star {
+    position: absolute;
+    background: white;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 8px white;
+    animation: twinkle 3s infinite;
+    z-index: 0;
+  }
+
+  /* Estrellas fugaces */
+  .shooting-star {
+    position: absolute;
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, white, transparent);
+    opacity: 0;
+    transform: rotate(45deg);
+    animation: shooting 2s ease-in-out forwards;
+    z-index: 0;
+  }
+
+  /* Pirotecnia (círculos de colores) */
+  .firework {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 0 8px 2px;
+    animation: firework-explode 1s ease forwards;
+    z-index: 0;
+  }
+
+  /* Animaciones */
+
+  @keyframes twinkle {
+    0%, 100% {opacity: 1;}
+    50% {opacity: 0.2;}
+  }
+
+  @keyframes shooting {
+    0% {
+      opacity: 1;
+      transform: translateX(0) translateY(0) rotate(45deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(300px) translateY(300px) rotate(45deg);
+    }
+  }
+
+  @keyframes firework-explode {
+    0% {
+      opacity: 1;
+      transform: scale(0);
+      box-shadow: 0 0 8px 2px currentColor;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2);
+      box-shadow: 0 0 30px 10px currentColor;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="envelope" id="envelope" title="Toca el sobre para la sorpresa"></div>
+</div>
+
+<script>
+  const envelope = document.getElementById('envelope');
+  const container = document.querySelector('.container');
+  let clicked = false;
+
+  // Crear estrellas normales en el fondo
+  for(let i=0; i<50; i++) {
+    const star = document.createElement('div');
+    star.classList.add('star');
+    star.style.top = Math.random() * 100 + 'vh';
+    star.style.left = Math.random() * 100 + 'vw';
+    star.style.animationDelay = (Math.random() * 3) + 's';
+    star.style.width = star.style.height = (Math.random() * 5 + 1) + 'px';
+    container.appendChild(star);
+  }
+
+  // Crear estrella fugaz
+  function shootingStar() {
+    const star = document.createElement('div');
+    star.classList.add('shooting-star');
+    star.style.top = (Math.random() * window.innerHeight / 2) + 'px';
+    star.style.left = (Math.random() * window.innerWidth / 2) + 'px';
+    container.appendChild(star);
+    star.addEventListener('animationend', () => {
+      star.remove();
+    });
+  }
+
+  // Crear pirotecnia
+  function firework(x, y) {
+    const colors = ['#ff4040','#ffd700','#00ffff','#ff69b4','#7fff00','#ff8c00'];
+    for(let i=0; i<12; i++) {
+      const fw = document.createElement('div');
+      fw.classList.add('firework');
+      fw.style.backgroundColor = colors[i % colors.length];
+      fw.style.top = y + 'px';
+      fw.style.left = x + 'px';
+      fw.style.animationDelay = (i * 0.08) + 's';
+      fw.style.transformOrigin = 'center center';
+      fw.style.transform = `rotate(${i * 30}deg) translateX(20px)`;
+      container.appendChild(fw);
+      fw.addEventListener('animationend', () => fw.remove());
+    }
+  }
+
+  envelope.addEventListener('click', () => {
+    if (clicked) return;
+    clicked = true;
+
+    // "Abrir" sobre animando la solapa
+    envelope.classList.add('open');
+
+    // Animación de estrellas fugaces (varias)
+    let shootCount = 0;
+    const shootInterval = setInterval(() => {
+      shootingStar();
+      shootCount++;
+      if (shootCount > 10) clearInterval(shootInterval);
+    }, 300);
+
+    // Animación pirotecnia en centro del sobre
+    const rect = envelope.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 1;
+    const centerY = rect.top + rect.height / 1;
+
+    let fireworkCount = 0;
+    const fireworkInterval = setInterval(() => {
+      firework(centerX, centerY);
+      fireworkCount++;
+      if (fireworkCount > 6) clearInterval(fireworkInterval);
+    }, 500);
+
+    // Después de 3.5 segundos redirige a la página estática
+    setTimeout(() => {
+      window.location.href = 'feliz-cumple.html';
+    }, 1500);
+  });
+</script>
+
+</body>
+</html>
